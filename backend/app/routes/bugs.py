@@ -4,6 +4,7 @@ from app.config.database import SessionLocal
 from app.models.bug import Bug
 from app.schemas.bug import BugReport
 from app.services.ai_triage import analyze_bug
+from pydantic import BaseModel
 
 router = APIRouter()
 
@@ -215,10 +216,14 @@ def get_dashboard_analytics(db: Session = Depends(get_db)):
 
 
 # Update Bug Status API
+
+class BugStatusUpdate(BaseModel):
+    status: str
+
 @router.patch("/bugs/{bug_id}/status")
 def update_bug_status(
     bug_id: int,
-    status: str,
+    data: BugStatusUpdate,
     db: Session = Depends(get_db)
 ):
     bug = db.query(Bug).filter(Bug.id == bug_id).first()
@@ -226,13 +231,13 @@ def update_bug_status(
     if not bug:
         raise HTTPException(status_code=404, detail="Bug not found")
 
-    if status not in ["Open", "Resolved"]:
+    if data.status not in ["Open", "Resolved"]:
         raise HTTPException(
             status_code=400,
             detail="Status must be Open or Resolved"
         )
 
-    bug.status = status
+    bug.status = data.status
 
     db.commit()
     db.refresh(bug)
