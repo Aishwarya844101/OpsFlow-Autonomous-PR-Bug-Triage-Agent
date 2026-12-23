@@ -47,3 +47,70 @@ def analyze_bug(title, description, stack_trace=None):
     )
 
     return json.loads(response.text)
+
+def analyze_root_cause(title, description, stack_trace=None):
+    
+    prompt = f"""
+    Analyze the following software bug and identify its
+    most likely root cause.
+
+    Title: {title}
+    Description: {description}
+    Stack Trace: {stack_trace}
+
+    Return only valid JSON with these fields:
+
+    {{
+        "root_cause": "Most likely root cause",
+        "reasoning": "Why this root cause is suspected",
+        "confidence": "Low/Medium/High"
+    }}
+
+    Rules:
+    - Base analysis only on the provided information.
+    - Do not invent missing technical details.
+    - If information is insufficient, clearly mention it.
+    - Return valid JSON only.
+    """
+
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt
+    )
+
+    return json.loads(response.text)
+
+def generate_fix_patch(title, description, stack_trace=None, root_cause=None):
+
+    prompt = f"""
+    Generate a suggested code fix for this software bug.
+
+    Title: {title}
+    Description: {description}
+    Stack Trace: {stack_trace}
+    Root Cause: {root_cause}
+
+    Return only valid JSON with these fields:
+
+    {{
+        "fix_explanation": "Explain the proposed fix",
+        "patch": "Suggested code changes"
+    }}
+
+    Rules:
+    - Generate a practical and relevant code fix.
+    - Do not invent file names or existing code.
+    - If information is insufficient, clearly mention it.
+    - Clearly label the patch as a suggestion, not a verified fix.
+    - Return valid JSON only.
+    """
+
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt
+    )
+
+    print("Gemini Raw Response:", response.text)
+
+    return json.loads(response.text)
+

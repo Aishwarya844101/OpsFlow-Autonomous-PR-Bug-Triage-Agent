@@ -4,6 +4,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routes.bugs import router as bug_router
 from app.config.database import Base, engine
 from app.models.bug import Bug
+from app.models.admin import Admin
+from app.routes.admin import router as admin_router
+from app.models.support import SupportRequest
+from app.routes.support import router as support_router
+from app.routes.github import router as github_router
+from app.models.approval import Approval
+from app.routes.approval import router as approval_router
 
 app = FastAPI(
     title="OpsFlow API",
@@ -37,4 +44,8 @@ def health_check():
 
 
 app.include_router(bug_router)
+app.include_router(admin_router)
+app.include_router(support_router)
+app.include_router(github_router)
+app.include_router(approval_router)
 

@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 from app.config.database import SessionLocal
 from app.models.bug import Bug
 from app.schemas.bug import BugReport
-from app.services.ai_triage import analyze_bug
+from app.services.ai_triage import analyze_bug, analyze_root_cause, generate_fix_patch
 from pydantic import BaseModel
+
 
 router = APIRouter()
 
@@ -34,12 +35,18 @@ def create_bug(bug: BugReport, db: Session = Depends(get_db)):
     db.refresh(new_bug)
 
     return {
-        "message": "Bug report submitted successfully!",
-        "bug_id": new_bug.id,
+        "id": new_bug.id,
         "title": new_bug.title,
-        "severity": new_bug.severity
+        "description": new_bug.description,
+        "stack_trace": new_bug.stack_trace,
+        "severity": new_bug.severity,
+        "category": new_bug.category,
+        "priority": new_bug.priority,
+        "fix_suggestions": [],
+        "suggested_team": new_bug.suggested_team,
+        "suggested_role": new_bug.suggested_role,
+        "status": new_bug.status
     }
-
 
 
 # GET API - Fetch all bugs with AI analysis
@@ -109,8 +116,6 @@ def delete_bug(bug_id: int, db: Session = Depends(get_db)):
     return {"message": "Bug deleted successfully"}
 
 
-
-
 # AI Triage API
 @router.post("/bugs/{bug_id}/triage")
 def triage_bug(bug_id: int, db: Session = Depends(get_db)):
@@ -150,7 +155,60 @@ def triage_bug(bug_id: int, db: Session = Depends(get_db)):
             detail=f"AI analysis failed: {str(e)}"
         )
 
+#root-cause
+@router.post("/bugs/{bug_id}/root-cause")
+def get_root_cause(bug_id: int, db: Session = Depends(get_db)):
 
+    bug = db.query(Bug).filter(Bug.id == bug_id).first()
+
+    if not bug:
+        raise HTTPException(
+            status_code=404,
+            detail="Bug not found"
+        )
+
+    try:
+        result = analyze_root_cause(
+            bug.title,
+            bug.description,
+            bug.stack_trace
+        )
+
+        return result
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+#generate-fix
+@router.post("/bugs/{bug_id}/generate-fix")
+def get_fix_patch(bug_id: int, db: Session = Depends(get_db)):
+
+    bug = db.query(Bug).filter(Bug.id == bug_id).first()
+
+    if not bug:
+        raise HTTPException(
+            status_code=404,
+            detail="Bug not found"
+        )
+
+    try:
+        result = generate_fix_patch(
+            bug.title,
+            bug.description,
+            bug.stack_trace,
+            bug.fix_suggestions
+        )
+
+        return result
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )  
     
 # Dashboard Analytics API
 @router.get("/dashboard")
@@ -214,9 +272,7 @@ def get_dashboard_analytics(db: Session = Depends(get_db)):
     }
 
 
-
 # Update Bug Status API
-
 class BugStatusUpdate(BaseModel):
     status: str
 
