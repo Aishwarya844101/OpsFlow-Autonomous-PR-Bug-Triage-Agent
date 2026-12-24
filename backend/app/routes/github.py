@@ -1,6 +1,15 @@
 import requests
-
 from fastapi import APIRouter, HTTPException
+from sqlalchemy.orm import Session
+from fastapi import Depends
+from app.config.database import get_db
+from app.models.approval import Approval
+
+from app.services.github_service import (
+    create_github_branch,
+    commit_patch_to_branch,
+    create_draft_pull_request
+)
 
 router = APIRouter()
 
@@ -41,3 +50,47 @@ def get_github_issues():
             status_code=500,
             detail="GitHub connection failed."
         )
+
+@router.post("/github/create-draft-pr/{approval_id}")
+def create_draft_pr(approval_id: int, db: Session = Depends(get_db)):
+
+    approval = db.query(Approval).filter(
+        Approval.id == approval_id
+    ).first()
+
+    if not approval:
+        raise HTTPException(status_code=404, detail="Approval not found")
+
+    if approval.status != "Approved":
+        raise HTTPException(
+            status_code=400,
+            detail="Only approved patches can create a Draft PR"
+        )
+
+    try:
+        branch_name = (
+            f"opsflow/bug-{approval.bug_id}-approval-{approval.id}"
+        )
+
+        create_github_branch(branch_name)
+
+        commit_patch_to_branch(
+            branch_name,
+            approval.bug_id,
+            approval.patch
+        )
+
+        pr_data = create_draft_pull_request(
+            branch_name,
+            approval.bug_id
+        )
+
+        return {
+            "message": "Draft Pull Request created successfully!",
+            "approval_id": approval.id,
+            "branch": branch_name,
+            **pr_data
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

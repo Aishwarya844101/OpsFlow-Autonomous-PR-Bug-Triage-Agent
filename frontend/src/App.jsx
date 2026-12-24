@@ -461,6 +461,30 @@ const handleReviewApproval = async (approvalId, status) => {
   }
 };
 
+const handleCreateDraftPR = async (approvalId) => {
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:8000/github/create-draft-pr/${approvalId}`,
+      {
+        method: "POST"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Failed to create Draft PR");
+    }
+
+    alert("Draft PR created successfully!");
+
+    window.open(data.pr_url, "_blank");
+
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
   const handleStatusChange = async (bugId, currentStatus) => {
   const newStatus = currentStatus === "Resolved" ? "Open" : "Resolved";
 
@@ -1215,7 +1239,9 @@ const totalPages = Math.ceil(filteredBugs.length / bugsPerPage);
   </div>
              )}
              
-             {approvals
+             
+
+{approvals
   .filter((approval) => approval.bug_id === bug.id)
   .map((approval) => (
     <div className="ai-results" key={approval.id}>
@@ -1256,6 +1282,15 @@ const totalPages = Math.ceil(filteredBugs.length / bugsPerPage);
           <b>Reviewed By:</b> {approval.reviewed_by}
         </p>
       )}
+
+      {approval.status === "Approved" && (
+        <button
+          type="button"
+          onClick={() => handleCreateDraftPR(approval.id)}
+        >
+          Create Draft PR
+        </button>
+      )}
     </div>
   ))}
           </div>
@@ -1264,6 +1299,10 @@ const totalPages = Math.ceil(filteredBugs.length / bugsPerPage);
     )}
   </section>
 )}
+
+     
+
+
 
 {/* Teams Page */}
 {activePage === "Teams" && (
