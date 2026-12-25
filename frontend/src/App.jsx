@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
+const API_BASE_URL = "https://opsflow-backend-hxyq.onrender.com";
 function App() {
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -52,7 +53,7 @@ const submitSupportRequest = async (e) => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/support-requests",
+      `${API_BASE_URL}/support-requests`,
       {
         method: "POST",
         headers: {
@@ -91,7 +92,7 @@ const fetchSupportRequests = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/support-requests"
+      "https://opsflow-backend-hxyq.onrender.com/support-requests"
     );
 
     if (!response.ok) {
@@ -112,7 +113,7 @@ const fetchGithubIssues = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/github/issues"
+      "https://opsflow-backend-hxyq.onrender.com/github/issues"
     );
 
     if (!response.ok) {
@@ -130,7 +131,7 @@ const fetchGithubIssues = async () => {
 
 useEffect(() => {
   // Dashboard analytics
-  fetch("http://127.0.0.1:8000/dashboard")
+  fetch("https://opsflow-backend-hxyq.onrender.com/dashboard")
     .then((response) => {
       if (!response.ok) {
         throw new Error("Failed to fetch dashboard data");
@@ -147,7 +148,7 @@ useEffect(() => {
     });
 
   // Recent bug reports
-  fetch("http://127.0.0.1:8000/bugs")
+  fetch("https://opsflow-backend-hxyq.onrender.com/bugs")
     .then((response) => {
       if (!response.ok) {
         throw new Error("Failed to fetch bugs");
@@ -162,7 +163,7 @@ useEffect(() => {
     });
 
     // Admin settings
-fetch("http://127.0.0.1:8000/admin-settings")
+fetch("https://opsflow-backend-hxyq.onrender.com/admin-settings")
   .then((response) => {
     if (!response.ok) {
       throw new Error("Failed to fetch admin settings");
@@ -205,7 +206,7 @@ useEffect(() => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/admin-settings",
+      "https://opsflow-backend-hxyq.onrender.com/admin-settings",
       {
         method: "PUT",
         headers: {
@@ -247,7 +248,7 @@ useEffect(() => {
   };
 
   try {
-    const response = await fetch("http://127.0.0.1:8000/bugs", {
+    const response = await fetch("https://opsflow-backend-hxyq.onrender.com/bugs", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -265,7 +266,7 @@ useEffect(() => {
     setShowForm(false);
 
     // Refresh dashboard analytics
-    const analyticsResponse = await fetch("http://127.0.0.1:8000/dashboard");
+    const analyticsResponse = await fetch("https://opsflow-backend-hxyq.onrender.com/dashboard");
     const analyticsData = await analyticsResponse.json();
     setAnalytics(analyticsData);
 
@@ -284,7 +285,7 @@ useEffect(() => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/bugs/${bugId}/triage`,
+      `https://opsflow-backend-hxyq.onrender.com/bugs/${bugId}/triage`,
       { method: "POST" }
     );
 
@@ -326,7 +327,7 @@ const handleRootCause = async (bugId) => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/bugs/${bugId}/root-cause`,
+      `https://opsflow-backend-hxyq.onrender.com/bugs/${bugId}/root-cause`,
       {
         method: "POST",
       }
@@ -355,7 +356,7 @@ const handleGenerateFix = async (bugId) => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/bugs/${bugId}/generate-fix`,
+      `https://opsflow-backend-hxyq.onrender.com/bugs/${bugId}/generate-fix`,
       {
         method: "POST",
       }
@@ -373,7 +374,7 @@ const handleGenerateFix = async (bugId) => {
     }));
 
     const approvalResponse = await fetch(
-      "http://127.0.0.1:8000/approvals",
+      "https://opsflow-backend-hxyq.onrender.com/approvals",
       {
         method: "POST",
         headers: {
@@ -409,7 +410,7 @@ const handleGenerateFix = async (bugId) => {
 const fetchApprovals = async () => {
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/approvals"
+      "https://opsflow-backend-hxyq.onrender.com/approvals"
     );
 
     if (!response.ok) {
@@ -429,7 +430,7 @@ const handleReviewApproval = async (approvalId, status) => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/approvals/${approvalId}`,
+      `https://opsflow-backend-hxyq.onrender.com/approvals/${approvalId}`,
       {
         method: "PATCH",
         headers: {
@@ -464,7 +465,7 @@ const handleReviewApproval = async (approvalId, status) => {
 const handleCreateDraftPR = async (approvalId) => {
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/github/create-draft-pr/${approvalId}`,
+      `https://opsflow-backend-hxyq.onrender.com/github/create-draft-pr/${approvalId}`,
       {
         method: "POST"
       }
@@ -490,7 +491,7 @@ const handleCreateDraftPR = async (approvalId) => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/bugs/${bugId}/status`,
+      `https://opsflow-backend-hxyq.onrender.com/bugs/${bugId}/status`,
       {
         method: "PATCH",
         headers: {
@@ -513,7 +514,7 @@ const handleCreateDraftPR = async (approvalId) => {
     );
 
     const analyticsResponse = await fetch(
-      "http://127.0.0.1:8000/dashboard"
+      "https://opsflow-backend-hxyq.onrender.com/dashboard"
     );
     const analyticsData = await analyticsResponse.json();
     setAnalytics(analyticsData);
@@ -529,7 +530,7 @@ const handleCreateDraftPR = async (approvalId) => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/bugs/${bugId}`,
+      `https://opsflow-backend-hxyq.onrender.com/bugs/${bugId}`,
       {
         method: "DELETE",
       }
@@ -544,7 +545,7 @@ const handleCreateDraftPR = async (approvalId) => {
     );
 
     const analyticsResponse = await fetch(
-      "http://127.0.0.1:8000/dashboard"
+      "https://opsflow-backend-hxyq.onrender.com/dashboard"
     );
     const analyticsData = await analyticsResponse.json();
     setAnalytics(analyticsData);
@@ -1298,7 +1299,7 @@ const totalPages = Math.ceil(filteredBugs.length / bugsPerPage);
       </div>
     )}
   </section>
-)}
+)} 
 
      
 
